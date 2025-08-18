@@ -41,6 +41,13 @@ contract Staker {
     }
 
     // If the `threshold` was not met, allow everyone to call a `withdraw()` function to withdraw their balance
+        function withdraw () external {
+        require(openForWithdraw, "Withdrawals are not open yet");
+        uint256 amount = balances[msg.sender];
+        require(amount > 0, "No balance to withdraw");
+        balances[msg.sender] = 0;
+        payable(msg.sender).transfer(amount);
+    }
 
     // Add a `timeLeft()` view function that returns the time left before the deadline for the frontend
     function timeLeft() public view returns (uint256) {
