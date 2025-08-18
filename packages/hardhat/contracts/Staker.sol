@@ -59,4 +59,8 @@ contract Staker {
     }
 
     // Add the `receive()` special function that receives eth and calls stake()
+    function receieve() external payable {
+        require(msg.value > 0, "Stake amount must be greater than zero");
+        stake();
+    }
 }
