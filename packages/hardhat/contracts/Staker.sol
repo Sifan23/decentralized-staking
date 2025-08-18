@@ -36,7 +36,7 @@ contract Staker {
         if (block.timestamp > deadline) {
             return 0;
         } else {
-            return dealine - block.timestamp;
+            return deadline - block.timestamp;
         }
     }
 
