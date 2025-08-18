@@ -11,6 +11,7 @@ contract Staker {
     uint256 public constant threshold = 1 ether;
     event Stake(address indexed staker, uint256 amount);
     uint256 public deadline = block.timestamp + 1 days; 
+    bool public openForWithdraw = false;
 
     constructor(address exampleExternalContractAddress) {
         exampleExternalContract = ExampleExternalContract(exampleExternalContractAddress);
@@ -28,11 +29,21 @@ contract Staker {
     // After some `deadline` allow anyone to call an `execute()` function
    
     // If the deadline has passed and the threshold is met, it should call `exampleExternalContract.complete{value: address(this).balance}()`
+    function execute() external {
+        require(block.timestamp > deadline, "Deadline has not passed yet");
+        require(!exampleExternalContract.completed(), "Contract already completed");
+        if(address(this).balance >= threshold){
+            exampleExternalContract.complete{value: address(this).balance}();
+        } else {
+            openForWithdraw = true;
+        }
+        
+    }
 
     // If the `threshold` was not met, allow everyone to call a `withdraw()` function to withdraw their balance
 
     // Add a `timeLeft()` view function that returns the time left before the deadline for the frontend
-    function timeLeft() external view returns (uint256) {
+    function timeLeft() public view returns (uint256) {
         if (block.timestamp > deadline) {
             return 0;
         } else {
